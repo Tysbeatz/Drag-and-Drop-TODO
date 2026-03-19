@@ -1,0 +1,155 @@
+const todo = document.querySelector("#todo")
+const progress = document.querySelector("#progress")
+const done = document.querySelector("#done")         
+const tasks = document.querySelectorAll('.task')
+  let taskData = {}
+const columns = [todo,progress,done];
+let dragEle = null;
+
+function addTask(title, desc, column){
+    const div = document.createElement("div");
+    div.classList.add("task");
+    div.setAttribute("draggable","true");
+    div.innerHTML = ` 
+                        <h2>${title}</h2>
+                        <p>${desc}</p>
+                        <button>Delete</button>
+                        
+                        `
+                        column.appendChild(div)
+                        div.addEventListener("drag",(e)=>{
+                                dragEle=div;
+                        })
+    const deleteButton = div.querySelector("button");
+    deleteButton.addEventListener("click",()=>{
+        div.remove();
+        updateTaskCount();
+    })
+                        return div;   
+}
+function updateTaskCount(){
+    columns.forEach(col =>{
+            const tasks = col.querySelectorAll(".task");
+            const count = col.querySelector(".right")
+            taskData[col.id] = Array.from(tasks).map(t =>{
+            return{
+                title: t.querySelector("h2").innerText,
+                desc: t.querySelector("p").innerText
+            }
+        })
+            localStorage.setItem('tasks',JSON.stringify(taskData))
+            count.innerHTML= tasks.length
+        })
+
+
+}
+
+if(localStorage.getItem("tasks")){
+    const data = JSON.parse(localStorage.getItem("tasks"));
+    console.log(data)
+    for (const col in data) {
+        const column = document.querySelector(`#${col}`);
+        data [ col ].forEach(task =>{
+            
+            addTask(task.title,task.desc,column);
+
+        })
+    }
+    updateTaskCount();
+}
+
+tasks.forEach(task =>{
+    task.addEventListener("drag",(e)=>{
+        // console.log("a",e)
+        dragEle= task;
+    })
+}) 
+
+// This Is How To Add Drag and Drop Hover Property and add class using java 
+// todo.addEventListener('dragenter',(e)=>{
+//     todo.classList.add("hover-over")
+// })
+
+// todo.addEventListener("dragleave",(e)=>{
+//     todo.classList.remove("hover-over")
+// })
+// progress.addEventListener('dragenter',(e)=>{
+//     progress.classList.add("hover-over")
+// })
+
+// progress.addEventListener("dragleave",(e)=>{
+//     progress.classList.remove("hover-over")
+// })
+
+// done.addEventListener('dragenter',(e)=>{
+//     done.classList.add("hover-over")
+// })
+
+// done.addEventListener("dragleave",(e)=>{
+//     done.classList.remove("hover-over")
+// })
+
+function addDragEventOnColumn(column){
+    column.addEventListener("dragenter",(e)=>{
+        e.preventDefault();
+        column.classList.add("hover-over");
+    })
+    column.addEventListener("dragleave",(e)=>{
+        e.preventDefault();
+        column.classList.remove("hover-over")
+    })
+
+
+    column.addEventListener("dragover",(e)=>{
+        e.preventDefault()
+    })
+    column.addEventListener("drop",(e)=>{
+        
+    // console.log("dropped",dragEle,column);
+    column.appendChild(dragEle);
+    column.classList.remove("hover-over");
+
+        [todo,progress,done].forEach(col =>{
+            const tasks = col.querySelectorAll(".task");
+            const count = col.querySelector(".right")
+            
+            count.innerHTML= tasks.length
+        })
+
+
+        updateTaskCount();
+    })
+}
+addDragEventOnColumn(todo);
+addDragEventOnColumn(progress);
+addDragEventOnColumn(done);
+
+
+// modal Functionality
+
+const toggleModalButton= document.querySelector("#toggle-modal")
+const modalBg = document.querySelector(".bg")
+const modal = document.querySelector('.modal')
+const addTaskButton = document.querySelector("#add-new-task")
+toggleModalButton.addEventListener("click",()=>{
+    modal.classList.toggle("active")
+
+})
+modalBg.addEventListener("click",()=>{
+    modal.classList.remove("active");
+})
+
+addTaskButton.addEventListener("click",()=>{
+    const taskTitle = document.querySelector("#task-title-input").value
+    const taskDescription = document.querySelector("#task-desc-input").value
+
+        addTask(taskTitle,taskDescription,todo)
+    
+       updateTaskCount();
+
+       
+        modal.classList.remove("active");
+        document.querySelector("#task-title-input").value = "";
+        document.querySelector("#task-desc-input").value = "";
+                        
+})
